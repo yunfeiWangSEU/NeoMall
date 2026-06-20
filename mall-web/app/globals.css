@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  --mall-orange: #ff6a00;
+  --mall-ink: #171717;
+  --mall-muted: #6b7280;
+  --mall-line: #e5e7eb;
+  --mall-bg: #f6f7fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--mall-bg);
+  color: var(--mall-ink);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+

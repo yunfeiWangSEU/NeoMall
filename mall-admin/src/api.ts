@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { AuthResponse, Category, CreateUserRequest, Order, Product, ProductRequest, User } from "./types";
+import type { AuthResponse, Category, CreateUserRequest, Order, Product, ProductRequest, UpdateUserStatusRequest, User } from "./types";
 
 const TOKEN_KEY = "mini_mall_admin_token";
 
@@ -46,5 +46,6 @@ export const api = {
   orders: () => http.get<Order[]>("/admin/orders").then((r) => r.data),
   updateOrderStatus: (id: number, status: Order["status"]) => http.put<Order>(`/admin/orders/${id}/status`, { status }).then((r) => r.data),
   users: () => http.get<User[]>("/admin/users").then((r) => r.data),
-  createUser: (payload: CreateUserRequest) => http.post<User>("/admin/users", payload).then((r) => r.data)
+  createUser: (payload: CreateUserRequest) => http.post<User>("/admin/users", payload).then((r) => r.data),
+  updateUserStatus: (id: number, payload: UpdateUserStatusRequest) => http.put<User>(`/admin/users/${id}/status`, payload).then((r) => r.data)
 };

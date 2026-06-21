@@ -19,5 +19,7 @@ public final class UserDtos {
     @NotEmpty List<String> roles,
     String status
   ) {}
+
+  public record AdminUpdateUserStatusRequest(@NotBlank String status) {}
 }
 

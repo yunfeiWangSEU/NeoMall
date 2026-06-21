@@ -44,5 +44,10 @@ public class OrderController {
   public OrderResponse pay(Authentication authentication, @PathVariable Long id) {
     return orderService.simulatePay(currentUserService.requireUser(authentication), id);
   }
+
+  @PostMapping("/{id}/cancel")
+  public OrderResponse cancel(Authentication authentication, @PathVariable Long id) {
+    return orderService.cancel(currentUserService.requireUser(authentication), id);
+  }
 }
 

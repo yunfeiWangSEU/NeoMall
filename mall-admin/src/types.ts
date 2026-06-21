@@ -69,3 +69,7 @@ export type CreateUserRequest = {
   status: User["status"];
 };
 
+export type UpdateUserStatusRequest = {
+  status: User["status"];
+};
+

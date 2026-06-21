@@ -35,6 +35,16 @@ export function clearAuth() {
   localStorage.removeItem(USER_KEY);
 }
 
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Content-Type", "application/json");
@@ -43,7 +53,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, { ...init, headers, cache: "no-store" });
   if (!response.ok) {
     const error = await response.json().catch(() => ({ message: "Request failed" }));
-    throw new Error(error.message ?? "Request failed");
+    throw new ApiError(error.message ?? "Request failed", response.status);
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }
@@ -60,5 +70,6 @@ export const api = {
   deleteCart: (id: number) => request<CartResponse>(`/cart/items/${id}`, { method: "DELETE" }),
   createOrder: (payload: { shippingName: string; shippingPhone: string; shippingAddress: string }) => request<Order>("/orders", { method: "POST", body: JSON.stringify(payload) }),
   orders: () => request<Order[]>("/orders"),
-  pay: (id: number) => request<Order>(`/orders/${id}/pay`, { method: "POST" })
+  pay: (id: number) => request<Order>(`/orders/${id}/pay`, { method: "POST" }),
+  cancelOrder: (id: number) => request<Order>(`/orders/${id}/cancel`, { method: "POST" })
 };

@@ -135,11 +135,26 @@ public class OrderService {
   }
 
   @Transactional
+  public OrderResponse cancel(AppUser user, Long id) {
+    CustomerOrder order = orderRepository.findByUserIdAndId(user.getId(), id)
+      .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found"));
+    if (order.getStatus() == OrderStatus.CANCELLED) {
+      return toResponse(order);
+    }
+    if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "Only pending orders can be cancelled");
+    }
+    releaseLockedInventory(order, "ORDER_CANCELLED");
+    order.setStatus(OrderStatus.CANCELLED);
+    return toResponse(orderRepository.save(order));
+  }
+
+  @Transactional
   public OrderResponse updateStatus(Long id, OrderStatus status) {
     CustomerOrder order = orderRepository.findById(id)
       .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found"));
     if (order.getStatus() == OrderStatus.PENDING_PAYMENT && status == OrderStatus.CANCELLED) {
-      releaseLockedInventory(order);
+      releaseLockedInventory(order, "ORDER_CANCELLED");
     }
     order.setStatus(status);
     return toResponse(orderRepository.save(order));
@@ -163,7 +178,7 @@ public class OrderService {
     }
   }
 
-  private void releaseLockedInventory(CustomerOrder order) {
+  private void releaseLockedInventory(CustomerOrder order, String reason) {
     for (OrderItem item : order.getItems()) {
       ProductSku sku = productSkuRepository.findById(item.getSkuId())
         .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "SKU not found"));
@@ -171,7 +186,7 @@ public class OrderService {
       InventoryLog log = new InventoryLog();
       log.setSku(sku);
       log.setChangeQuantity(item.getQuantity());
-      log.setReason("ORDER_CANCEL_RELEASE");
+      log.setReason(reason);
       log.setRefNo(order.getOrderNo());
       inventoryLogRepository.save(log);
     }

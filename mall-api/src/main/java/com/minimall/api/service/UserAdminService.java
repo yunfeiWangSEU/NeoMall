@@ -12,12 +12,18 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserAdminService {
+  private static final String CUSTOMER_ROLE = "CUSTOMER";
+  private static final String ADMIN_ROLE = "ADMIN";
+  private static final Set<String> PROTECTED_ADMIN_EMAILS = Set.of("admin@neomall.dev", "admin@minimall.dev");
+
   private final UserRepository userRepository;
   private final RoleRepository roleRepository;
   private final PasswordEncoder passwordEncoder;
@@ -50,6 +56,23 @@ public class UserAdminService {
     return toResponse(userRepository.save(user));
   }
 
+  @Transactional
+  public UserResponse updateStatus(Long id, String status) {
+    AppUser user = userRepository.findById(id)
+      .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "用户不存在"));
+    UserStatus nextStatus = resolveStatus(status);
+
+    if (user.getStatus() == nextStatus) {
+      return toResponse(user);
+    }
+    if (nextStatus == UserStatus.DISABLED) {
+      guardCanDisable(user);
+    }
+
+    user.setStatus(nextStatus);
+    return toResponse(userRepository.save(user));
+  }
+
   private UserStatus resolveStatus(String status) {
     if (status == null || status.isBlank()) {
       return UserStatus.ACTIVE;
@@ -64,7 +87,7 @@ public class UserAdminService {
   private Set<Role> resolveRoles(List<String> roleCodes) {
     Set<Role> roles = new LinkedHashSet<>();
     for (String roleCode : roleCodes) {
-      if (!"CUSTOMER".equals(roleCode) && !"ADMIN".equals(roleCode)) {
+      if (!CUSTOMER_ROLE.equals(roleCode) && !ADMIN_ROLE.equals(roleCode)) {
         throw new ApiException(HttpStatus.BAD_REQUEST, "用户角色不合法");
       }
       Role role = roleRepository.findByCode(roleCode)
@@ -75,6 +98,34 @@ public class UserAdminService {
       throw new ApiException(HttpStatus.BAD_REQUEST, "至少选择一个角色");
     }
     return roles;
+  }
+
+  private void guardCanDisable(AppUser user) {
+    if (isProtectedAdmin(user)) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "受保护默认管理员不能禁用");
+    }
+    if (isAdmin(user) && isCurrentUser(user)) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "不能禁用当前登录管理员");
+    }
+    if (isAdmin(user) && user.getStatus() == UserStatus.ACTIVE
+      && userRepository.countDistinctByStatusAndRoles_Code(UserStatus.ACTIVE, ADMIN_ROLE) <= 1) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "系统必须至少保留一个可用管理员");
+    }
+  }
+
+  private boolean isProtectedAdmin(AppUser user) {
+    return isAdmin(user) && PROTECTED_ADMIN_EMAILS.contains(user.getEmail().toLowerCase());
+  }
+
+  private boolean isAdmin(AppUser user) {
+    return user.getRoles().stream().anyMatch(role -> ADMIN_ROLE.equals(role.getCode()));
+  }
+
+  private boolean isCurrentUser(AppUser user) {
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    return authentication != null
+      && authentication.getName() != null
+      && authentication.getName().equalsIgnoreCase(user.getEmail());
   }
 
   private UserResponse toResponse(AppUser user) {
@@ -88,4 +139,3 @@ public class UserAdminService {
     );
   }
 }
-

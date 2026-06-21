@@ -8,6 +8,7 @@ import com.minimall.api.dto.CatalogDtos.ProductStatusRequest;
 import com.minimall.api.dto.CatalogDtos.ProductSummaryResponse;
 import com.minimall.api.dto.OrderDtos.OrderResponse;
 import com.minimall.api.dto.OrderDtos.UpdateOrderStatusRequest;
+import com.minimall.api.dto.UserDtos.AdminCreateUserRequest;
 import com.minimall.api.dto.UserDtos.UserResponse;
 import com.minimall.api.service.CategoryService;
 import com.minimall.api.service.OrderService;
@@ -103,6 +104,11 @@ public class AdminController {
   @GetMapping("/users")
   public List<UserResponse> users() {
     return userAdminService.list();
+  }
+
+  @PostMapping("/users")
+  public UserResponse createUser(@Valid @RequestBody AdminCreateUserRequest request) {
+    return userAdminService.create(request);
   }
 }
 

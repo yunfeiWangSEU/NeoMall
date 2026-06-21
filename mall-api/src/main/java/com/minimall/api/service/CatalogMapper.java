@@ -17,6 +17,8 @@ public class CatalogMapper {
 
   public ProductSummaryResponse productSummary(Product product) {
     Long minPrice = product.getSkus().stream().map(ProductSku::getPriceCents).min(Long::compareTo).orElse(0L);
+    Integer totalStock = product.getSkus().stream().mapToInt(ProductSku::getStock).sum();
+    Integer availableStock = product.getSkus().stream().mapToInt(ProductSku::availableStock).sum();
     return new ProductSummaryResponse(
       product.getId(),
       product.getName(),
@@ -26,7 +28,9 @@ public class CatalogMapper {
       product.getSales(),
       product.getStatus(),
       category(product.getCategory()),
-      minPrice
+      minPrice,
+      totalStock,
+      availableStock
     );
   }
 

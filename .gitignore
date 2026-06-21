@@ -32,3 +32,6 @@ application-local.yml
 # Logs and generated exports
 *.log
 mini-mall-source-for-study.zip
+
+# TypeScript build artifacts generated next to admin sources
+mall-admin/src/**/*.js

@@ -22,7 +22,9 @@ public final class CatalogDtos {
     Integer sales,
     ProductStatus status,
     CategoryResponse category,
-    Long minPriceCents
+    Long minPriceCents,
+    Integer totalStock,
+    Integer availableStock
   ) {}
 
   public record ProductDetailResponse(

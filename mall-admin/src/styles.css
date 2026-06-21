@@ -2,7 +2,7 @@ body {
   margin: 0;
   background: #f5f7fb;
   color: #172033;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Microsoft YaHei", "PingFang SC", Arial, Helvetica, sans-serif;
 }
 
 a {
@@ -11,9 +11,31 @@ a {
 }
 
 .stat-card {
+  position: relative;
+  overflow: hidden;
   border-radius: 8px;
   background: white;
   padding: 20px;
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+.stat-card::after {
+  position: absolute;
+  right: -28px;
+  bottom: -34px;
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  background: rgba(255, 106, 0, 0.1);
+  content: "";
+}
+
+.el-main {
+  padding: 24px;
+}
+
+.el-table {
+  overflow: hidden;
+  border-radius: 8px;
 }
 

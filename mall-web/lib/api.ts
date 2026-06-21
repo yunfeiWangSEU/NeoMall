@@ -5,7 +5,7 @@ const TOKEN_KEY = "mini_mall_token";
 const USER_KEY = "mini_mall_user";
 
 export function money(cents: number) {
-  return `CNY ${(cents / 100).toFixed(2)}`;
+  return `¥${(cents / 100).toFixed(2)}`;
 }
 
 export function getToken() {

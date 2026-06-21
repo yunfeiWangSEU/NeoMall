@@ -15,6 +15,8 @@ export type ProductSummary = {
   status: "ACTIVE" | "INACTIVE";
   category: Category;
   minPriceCents: number;
+  totalStock?: number;
+  availableStock?: number;
 };
 
 export type ProductDetail = ProductSummary & {

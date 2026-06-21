@@ -23,6 +23,8 @@ export type Product = {
   status: "ACTIVE" | "INACTIVE";
   category: Category;
   minPriceCents: number;
+  totalStock: number;
+  availableStock: number;
 };
 
 export type ProductRequest = {
@@ -54,8 +56,16 @@ export type User = {
   id: number;
   email: string;
   nickname: string;
-  status: string;
+  status: "ACTIVE" | "DISABLED";
   roles: string[];
-  createdAt: string;
+  createdAt: string | null;
+};
+
+export type CreateUserRequest = {
+  email: string;
+  nickname: string;
+  password: string;
+  roles: string[];
+  status: User["status"];
 };
 

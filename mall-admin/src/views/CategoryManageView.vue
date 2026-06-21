@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import { api } from "../api";
+import { displayCategoryName } from "../i18n";
 import type { Category } from "../types";
 
 const categories = ref<Category[]>([]);
@@ -41,30 +42,35 @@ onMounted(load);
 <template>
   <section>
     <div class="page-head">
-      <h1>Categories</h1>
-      <el-button type="primary" @click="openCreate">New category</el-button>
+      <div>
+        <h1>分类管理</h1>
+        <p>维护前台“按分类选购”的入口顺序和展示名称。</p>
+      </div>
+      <el-button type="primary" @click="openCreate">新建分类</el-button>
     </div>
     <el-table :data="categories" border>
       <el-table-column prop="id" label="ID" width="80" />
-      <el-table-column prop="name" label="Name" />
-      <el-table-column prop="slug" label="Slug" />
-      <el-table-column prop="sortOrder" label="Sort" width="100" />
-      <el-table-column label="Actions" width="180">
+      <el-table-column label="分类名称">
+        <template #default="{ row }">{{ displayCategoryName(row) }}</template>
+      </el-table-column>
+      <el-table-column prop="slug" label="分类标识" />
+      <el-table-column prop="sortOrder" label="排序" width="100" />
+      <el-table-column label="操作" width="180">
         <template #default="{ row }">
-          <el-button size="small" @click="openEdit(row)">Edit</el-button>
-          <el-button size="small" type="danger" @click="remove(row.id)">Delete</el-button>
+          <el-button size="small" @click="openEdit(row)">编辑</el-button>
+          <el-button size="small" type="danger" @click="remove(row.id)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <el-dialog v-model="dialogVisible" :title="editingId ? 'Edit category' : 'New category'" width="480px">
+    <el-dialog v-model="dialogVisible" :title="editingId ? '编辑分类' : '新建分类'" width="480px">
       <el-form label-position="top">
-        <el-form-item label="Name"><el-input v-model="form.name" /></el-form-item>
-        <el-form-item label="Slug"><el-input v-model="form.slug" /></el-form-item>
-        <el-form-item label="Sort order"><el-input-number v-model="form.sortOrder" /></el-form-item>
+        <el-form-item label="分类名称"><el-input v-model="form.name" /></el-form-item>
+        <el-form-item label="分类标识"><el-input v-model="form.slug" /></el-form-item>
+        <el-form-item label="排序值"><el-input-number v-model="form.sortOrder" /></el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">Cancel</el-button>
-        <el-button type="primary" @click="save">Save</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="save">保存</el-button>
       </template>
     </el-dialog>
   </section>
@@ -73,12 +79,17 @@ onMounted(load);
 <style scoped>
 .page-head {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   margin-bottom: 16px;
+  gap: 16px;
 }
 h1 {
   margin: 0;
+}
+.page-head p {
+  margin: 8px 0 0;
+  color: #6b7280;
 }
 </style>
 
